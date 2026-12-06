@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>브랜드 디자이너 민지</title>
+<meta name="description" content="브랜드 디자이너 민지의 로고·브랜딩 패키지·웹페이지 디자인 서비스">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== 색상·간격 설정 (포인트 컬러는 --accent 한 줄만 바꾸면 됩니다) ===== */
+  :root {
+    --bg: #f6f4ef;                    /* 오프화이트 바탕 */
+    --ink: #25262b;                   /* 짙은 차콜 글자 */
+    --muted: #6b6d73;                 /* 보조 글자 */
+    --line: rgba(37, 38, 43, 0.16);   /* 1px 구분선 */
+    --accent: #6d4bc2;                /* 포인트 컬러 (이 한 가지만 사용) */
+    --pad: clamp(20px, 5vw, 56px);
+    --latin: "Montserrat", "Noto Sans KR", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+      "Malgun Gothic", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.8;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--pad); }
+  section { scroll-margin-top: 64px; }
+
+  /* 제목 앞의 짧은 포인트 막대 */
+  h2::before {
+    content: "";
+    display: block;
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+    margin-bottom: 18px;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin-top: 10px; }
+
+  /* ===== 비워 둔 부분 표시 ===== */
+  .todo {
+    display: inline-block;
+    border: 1px dashed var(--muted);
+    color: var(--muted);
+    padding: 0 10px;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  /* ===== 상단 바 + 메뉴 ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(246, 244, 239, 0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
+  .tools { display: flex; align-items: center; gap: 8px; }
+
+  .lang {
+    font: inherit;
+    font-family: var(--latin);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    background: none;
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .lang:hover { border-color: var(--accent); color: var(--accent); }
+
+  .menu-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-btn svg path {
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: square;
+    fill: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .menu-btn[aria-expanded="true"] .l1 { transform: translateY(5px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] .l2 { opacity: 0; }
+  .menu-btn[aria-expanded="true"] .l3 { transform: translateY(-5px) rotate(-45deg); }
+
+  .menu { border-top: 1px solid var(--line); background: var(--bg); }
+  .menu ul { list-style: none; padding: 8px 0 16px; }
+  .menu li + li { border-top: 1px solid var(--line); }
+  .menu a {
+    display: block;
+    padding: 16px 0;
+    text-decoration: none;
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .menu a:hover { color: var(--accent); }
+
+  /* ===== 첫 화면 ===== */
+  .hero { padding: clamp(48px, 9vw, 112px) 0 clamp(56px, 9vw, 112px); }
+  .hero-grid { display: grid; gap: 48px; align-items: center; }
+  .eyebrow { color: var(--accent); font-weight: 500; margin-bottom: 20px; }
+  .hero h1 {
+    font-size: clamp(2rem, 4.6vw, 3.6rem);
+    line-height: 1.18;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .lead { color: var(--muted); font-size: 1.08rem; max-width: 30em; margin-bottom: 36px; }
+
+  .btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    border: 0;
+    padding: 15px 36px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--ink); }
+
+  /* 프로필 사진 */
+  .portrait { width: 100%; max-width: 300px; justify-self: center; }
+  /* 어떤 사진을 넣어도 크기가 커지지 않도록 틀에 맞춰 자릅니다 */
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    max-height: 62vh;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .portrait-frame {
+    aspect-ratio: 4 / 5;
+    background: #e9e5dc;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .portrait-frame::after {   /* 사진 옆의 짧은 포인트 막대 */
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 56px;
+    height: 3px;
+    background: var(--accent);
+  }
+  .portrait-frame svg { width: 46%; height: auto; }
+  .portrait-frame svg * { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+  .portrait-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ===== 공통 섹션 (좌: 제목 / 우: 내용) ===== */
+  .block { border-top: 1px solid var(--line); padding: clamp(56px, 9vw, 112px) 0; }
+  .split { display: grid; gap: 32px; }
+
+  .row { display: grid; gap: 4px 20px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .row:first-child { border-top: 0; padding-top: 0; }
+  .num { font-family: var(--latin); font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+  .row h3 { margin-bottom: 6px; }
+  .services .row { grid-template-columns: 2.5rem 1fr; }
+  .price-row { grid-template-columns: 1fr auto; align-items: baseline; }
+  .price {
+    font-family: var(--latin);
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  /* ===== 소개 ===== */
+  .who h3 { font-size: 1.6rem; letter-spacing: -0.02em; }
+  .role { color: var(--accent); font-weight: 500; margin: 2px 0 18px; }
+
+  /* ===== 문의하기 ===== */
+  .mail { margin-top: 24px; }
+  .mail a { color: var(--accent); font-weight: 500; }
+  label { display: block; font-size: 0.88rem; font-weight: 500; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--ink);
+    border-radius: 0;
+    padding: 10px 0;
+    margin-bottom: 28px;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2325262b' stroke-width='1.4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    padding-right: 24px;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 9px;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  .note { font-size: 0.85rem; color: var(--muted); margin-top: 14px; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 0.88rem; }
+
+  /* ===== PC·태블릿 (768px 이상): 좌우 2단 분할 ===== */
+  @media (min-width: 768px) {
+    .hero-grid { grid-template-columns: 7fr 5fr; gap: 64px; }
+    .split { grid-template-columns: 4fr 8fr; gap: 64px; }
+    .split.contact-split { grid-template-columns: 5fr 7fr; }
+    .portrait { justify-self: end; max-width: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" data-i18n="brand">민지 디자인</a>
+    <div class="tools">
+      <button class="lang" id="langBtn" type="button" aria-label="Switch to English"><span aria-hidden="true">🌐</span><span id="langLabel">ENGLISH</span></button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+          <path class="l1" d="M4 7h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <nav id="menu" class="menu" hidden>
+    <div class="wrap">
+      <ul>
+        <li><a href="#about" data-i18n="navAbout">소개</a></li>
+        <li><a href="#service" data-i18n="navService">서비스</a></li>
+        <li><a href="#price" data-i18n="navPrice">가격</a></li>
+        <li><a href="#contact" data-i18n="navContact">문의하기</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- 첫 화면 -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow" data-i18n="hello">안녕하세요, 브랜드 디자이너 민지예요</p>
+        <h1 data-i18n="heroTitle" data-html>브랜드를 그리는 사람,<br>민지</h1>
+        <p class="lead" data-i18n="heroLead">로고, 브랜딩 패키지, 웹페이지까지 함께 만들어요.</p>
+        <a class="btn" href="#contact" data-i18n="cta">문의하기</a>
+      </div>
+
+      <figure class="portrait">
+        <!-- 사진 넣는 법: 아래 <div class="portrait-frame"> 안쪽을 전부 지우고
+             <img src="profile.jpg" alt="브랜드 디자이너 민지"> 한 줄만 넣으세요. -->
+        <div class="portrait-frame" role="img" aria-label="프로필 사진 자리">
+          <svg viewBox="0 0 200 250" aria-hidden="true">
+            <circle cx="100" cy="92" r="38"/>
+            <path d="M28 250C28 192 62 160 100 160C138 160 172 192 172 250"/>
+          </svg>
+          <span class="todo" data-i18n="todoPhoto">[사진을 넣어 주세요]</span>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 소개 -->
+  <section id="about" class="block">
+    <div class="wrap split">
+      <div>
+        <h2 data-i18n="aboutTitle">소개</h2>
+        <p class="sub" data-i18n="aboutSub">처음 만나는 분들께 인사드려요.</p>
+      </div>
+      <div class="who">
+        <h3 data-i18n="whoName">민지</h3>
+        <p class="role" data-i18n="whoRole">브랜드 디자이너</p>
+        <!-- 소개글(3줄 이내)을 쓰고 싶다면 아래 줄을 지우고 직접 입력하세요 -->
+        <p><span class="todo" data-i18n="todoIntro">[여기에 입력] 자기소개</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 서비스 -->
+  <section id="service" class="block">
+    <div class="wrap split">
+      <div>
+        <h2 data-i18n="serviceTitle">서비스</h2>
+        <p class="sub" data-i18n="serviceSub">필요한 만큼 골라서 의뢰하실 수 있어요.</p>
+      </div>
+      <ol class="services" style="list-style:none">
+        <li class="row">
+          <span class="num">01</span>
+          <div><h3 data-i18n="svcLogo">로고</h3><p><span class="todo" data-i18n="todoService">[여기에 입력] 서비스 설명</span></p></div>
+        </li>
+        <li class="row">
+          <span class="num">02</span>
+          <div><h3 data-i18n="svcBrand">브랜딩 패키지</h3><p><span class="todo" data-i18n="todoService">[여기에 입력] 서비스 설명</span></p></div>
+        </li>
+        <li class="row">
+          <span class="num">03</span>
+          <div><h3 data-i18n="svcWeb">웹페이지</h3><p><span class="todo" data-i18n="todoService">[여기에 입력] 서비스 설명</span></p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 가격 -->
+  <section id="price" class="block">
+    <div class="wrap split">
+      <div>
+        <h2 data-i18n="priceTitle">가격</h2>
+        <p class="sub" data-i18n="priceSub">서비스별 가격이에요.</p>
+      </div>
+      <ul style="list-style:none">
+        <li class="row price-row">
+          <div><h3 data-i18n="svcLogo">로고</h3><p><span class="todo" data-i18n="todoPrice">[여기에 입력] 포함 내용</span></p></div>
+          <p class="price" data-i18n="priceLogo">15만 원</p>
+        </li>
+        <li class="row price-row">
+          <div><h3 data-i18n="svcBrand">브랜딩 패키지</h3><p><span class="todo" data-i18n="todoPrice">[여기에 입력] 포함 내용</span></p></div>
+          <p class="price" data-i18n="priceBrand">35만 원</p>
+        </li>
+        <li class="row price-row">
+          <div><h3 data-i18n="svcWeb">웹페이지</h3><p><span class="todo" data-i18n="todoPrice">[여기에 입력] 포함 내용</span></p></div>
+          <p class="price" data-i18n="priceWeb">50만 원</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 문의하기 -->
+  <section id="contact" class="block">
+    <div class="wrap split contact-split">
+      <div>
+        <h2 data-i18n="contactTitle">문의하기</h2>
+        <p class="sub" data-i18n="contactSub">궁금한 점을 편하게 남겨 주세요.</p>
+        <p class="mail"><span data-i18n="mailLabel">이메일</span>: <a href="mailto:hello@example.com">hello@example.com</a></p>
+      </div>
+
+      <!-- 보내기를 누르면 방문자의 이메일 앱이 열리고 내용이 채워집니다 -->
+      <form action="mailto:hello@example.com" method="post" enctype="text/plain">
+        <label for="name" data-i18n="fName">이름 (또는 가게 이름)</label>
+        <input id="name" name="이름" type="text" required>
+
+        <label for="email" data-i18n="fEmail">회신받을 이메일</label>
+        <input id="email" name="이메일" type="email" required>
+
+        <label for="type" data-i18n="fType">관심 있는 서비스</label>
+        <select id="type" name="관심 서비스">
+          <option data-i18n="svcLogo">로고</option>
+          <option data-i18n="svcBrand">브랜딩 패키지</option>
+          <option data-i18n="svcWeb">웹페이지</option>
+          <option data-i18n="optUnsure">아직 잘 모르겠어요</option>
+        </select>
+
+        <label for="msg" data-i18n="fMsg">문의 내용</label>
+        <textarea id="msg" name="문의 내용" required></textarea>
+
+        <button class="btn" type="submit" data-i18n="send">문의 보내기</button>
+        <p class="note" data-i18n="note">누르면 이메일 앱이 열려요. 열리지 않으면 위 이메일 주소로 직접 보내 주세요.</p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap" data-i18n="footer">© 민지 · 브랜드 디자이너 · hello@example.com</div>
+</footer>
+
+<script>
+(function () {
+  /* 영어 문구 (한국어는 위 HTML 글자를 그대로 사용합니다) */
+  var EN = {
+    brand: "Minji Design",
+    navAbout: "About", navService: "Services", navPrice: "Pricing", navContact: "Contact",
+    hello: "Hi, I'm Minji, a brand designer",
+    heroTitle: "Minji,<br>who draws brands",
+    heroLead: "Logos, branding packages and web pages, made together.",
+    cta: "Contact me",
+    todoPhoto: "[Add your photo]",
+    aboutTitle: "About", aboutSub: "A short hello to those meeting me for the first time.",
+    whoName: "Minji", whoRole: "Brand Designer", todoIntro: "[Fill in] Introduction",
+    serviceTitle: "Services", serviceSub: "Pick only what you need.",
+    svcLogo: "Logo", svcBrand: "Branding package", svcWeb: "Web page",
+    todoService: "[Fill in] Service description",
+    priceTitle: "Pricing", priceSub: "Prices by service.",
+    priceLogo: "₩150,000", priceBrand: "₩350,000", priceWeb: "₩500,000",
+    todoPrice: "[Fill in] What's included",
+    contactTitle: "Contact", contactSub: "Feel free to leave your questions.",
+    mailLabel: "Email",
+    fName: "Name (or shop name)", fEmail: "Your email for replies", fType: "Service you're interested in",
+    optUnsure: "Not sure yet", fMsg: "Message", send: "Send message",
+    note: "This opens your email app. If it doesn't, please write to the address above.",
+    footer: "© Minji · Brand Designer · hello@example.com"
+  };
+  var META = {
+    ko: { title: document.title, menuOpen: "메뉴 열기", menuClose: "메뉴 닫기", langLabel: "ENGLISH", langAria: "Switch to English" },
+    en: { title: "Minji, Brand Designer", menuOpen: "Open menu", menuClose: "Close menu", langLabel: "한국어", langAria: "한국어로 전환" }
+  };
+
+  var nodes = document.querySelectorAll("[data-i18n]");
+  nodes.forEach(function (el) {   /* 처음 화면의 한국어 문구를 저장 */
+    el.setAttribute("data-ko", el.hasAttribute("data-html") ? el.innerHTML : el.textContent);
+  });
+
+  var lang = "ko";
+  var langBtn = document.getElementById("langBtn");
+  var langLabel = document.getElementById("langLabel");
+  var menuBtn = document.getElementById("menuBtn");
+  var menu = document.getElementById("menu");
+
+  function applyLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    document.title = META[l].title;
+    nodes.forEach(function (el) {
+      var text = l === "en" ? EN[el.getAttribute("data-i18n")] : el.getAttribute("data-ko");
+      if (el.hasAttribute("data-html")) { el.innerHTML = text; } else { el.textContent = text; }
+    });
+    langLabel.textContent = META[l].langLabel;
+    langBtn.setAttribute("aria-label", META[l].langAria);
+    setMenu(menuBtn.getAttribute("aria-expanded") === "true");
+  }
+
+  function setMenu(open) {
+    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    menuBtn.setAttribute("aria-label", open ? META[lang].menuClose : META[lang].menuOpen);
+    menu.hidden = !open;
+  }
+
+  langBtn.addEventListener("click", function () { applyLang(lang === "ko" ? "en" : "ko"); });
+  menuBtn.addEventListener("click", function () { setMenu(menuBtn.getAttribute("aria-expanded") !== "true"); });
+  menu.addEventListener("click", function (e) { if (e.target.tagName === "A") setMenu(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+})();
+</script>
+
+</body>
+</html>
