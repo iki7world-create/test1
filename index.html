@@ -253,6 +253,42 @@
 
   footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 0.88rem; }
 
+  /* ===== 챗봇 위젯 (모서리·그림자 없이 선으로만 구분) ===== */
+  .chat-btn {
+    position: fixed; right: 20px; bottom: 20px; z-index: 30;
+    width: 52px; height: 52px; display: grid; place-items: center;
+    background: var(--accent); color: #fff; border: 0; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .chat-btn:hover { background: var(--ink); }
+  .chat-btn svg { width: 24px; height: 24px; }
+  .chat-btn svg path { stroke: currentColor; stroke-width: 1.6; fill: none; stroke-linejoin: round; }
+  .chat-box {
+    position: fixed; right: 20px; bottom: 84px; z-index: 30;
+    width: min(360px, calc(100vw - 40px)); height: min(460px, 70vh);
+    display: none; flex-direction: column;
+    background: var(--bg); border: 1px solid var(--ink);
+  }
+  .chat-box.open { display: flex; }
+  .chat-head { padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 500; }
+  .chat-head::before {
+    content: ""; display: block; width: 20px; height: 2px;
+    background: var(--accent); margin-bottom: 8px;
+  }
+  .chat-log { flex: 1; overflow: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .chat-msg { max-width: 86%; padding: 8px 12px; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; }
+  .chat-msg.me { align-self: flex-end; background: var(--accent); color: #fff; }
+  .chat-msg.bot { align-self: flex-start; border: 1px solid var(--line); }
+  .chat-note { font-size: 0.75rem; color: var(--muted); padding: 6px 16px; line-height: 1.5; }
+  .chat-form { display: flex; gap: 10px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+  .chat-form input { flex: 1; width: auto; margin: 0; padding: 8px 0; font-size: 0.95rem; }
+  .chat-form input:focus { padding-bottom: 7px; }
+  .chat-form button {
+    background: var(--accent); color: #fff; border: 0; padding: 0 16px;
+    font: inherit; font-size: 0.9rem; cursor: pointer; transition: background 0.2s;
+  }
+  .chat-form button:hover { background: var(--ink); }
+
   /* ===== PC·태블릿 (768px 이상): 좌우 2단 분할 ===== */
   @media (min-width: 768px) {
     .hero-grid { grid-template-columns: 7fr 5fr; gap: 64px; }
@@ -471,6 +507,7 @@
     langLabel.textContent = META[l].langLabel;
     langBtn.setAttribute("aria-label", META[l].langAria);
     setMenu(menuBtn.getAttribute("aria-expanded") === "true");
+    document.dispatchEvent(new CustomEvent("langchange", { detail: l }));   /* 챗봇 위젯도 같은 언어로 */
   }
 
   function setMenu(open) {
@@ -483,6 +520,101 @@
   menuBtn.addEventListener("click", function () { setMenu(menuBtn.getAttribute("aria-expanded") !== "true"); });
   menu.addEventListener("click", function (e) { if (e.target.tagName === "A") setMenu(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+})();
+</script>
+
+<!-- 챗봇 위젯: /api/chat (Vercel 서버 함수)와 연결됩니다 -->
+<button class="chat-btn" id="chatBtn" type="button" aria-expanded="false" aria-controls="chatBox" aria-label="챗봇 열기">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4V5z"/></svg>
+</button>
+<div class="chat-box" id="chatBox" role="dialog" aria-label="민지봇">
+  <div class="chat-head">민지봇</div>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <p class="chat-note" id="chatNote">AI가 답변하며 부정확할 수 있어요. 개인정보는 입력하지 마세요.</p>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" maxlength="300" autocomplete="off" placeholder="무엇이든 물어보세요" aria-label="질문 입력">
+    <button type="submit" id="chatSend">보내기</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  var C = {
+    ko: { hello: "안녕하세요, 민지봇이에요. 무엇을 도와드릴까요?", note: "AI가 답변하며 부정확할 수 있어요. 개인정보는 입력하지 마세요.",
+          ph: "무엇이든 물어보세요", send: "보내기", open: "챗봇 열기", close: "챗봇 닫기",
+          fail: "연결에 실패했어요. 잠시 후 다시 시도해 주세요.", err: "오류가 났어요." },
+    en: { hello: "Hi, I'm Minji Bot. How can I help?", note: "Answers are written by AI and may be inaccurate. Please don't enter personal information.",
+          ph: "Ask me anything", send: "Send", open: "Open chat", close: "Close chat",
+          fail: "Connection failed. Please try again in a moment.", err: "Something went wrong." }
+  };
+  var lang = "ko";
+  var btn = document.getElementById("chatBtn");
+  var box = document.getElementById("chatBox");
+  var log = document.getElementById("chatLog");
+  var form = document.getElementById("chatForm");
+  var input = document.getElementById("chatInput");
+  var note = document.getElementById("chatNote");
+  var send = document.getElementById("chatSend");
+  var convo = [];            /* 지금까지의 대화 */
+  var greeting = null;
+
+  function add(text, who) {
+    var el = document.createElement("div");
+    el.className = "chat-msg " + who;
+    el.textContent = text;   /* 텍스트로만 출력 (안전) */
+    log.appendChild(el);
+    log.scrollTop = log.scrollHeight;
+    return el;
+  }
+
+  function paint() {
+    var t = C[lang];
+    note.textContent = t.note;
+    input.placeholder = t.ph;
+    send.textContent = t.send;
+    var open = box.classList.contains("open");
+    btn.setAttribute("aria-label", open ? t.close : t.open);
+    if (greeting && !convo.length) greeting.textContent = t.hello;
+  }
+
+  btn.addEventListener("click", function () {
+    var open = box.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && !log.children.length) greeting = add(C[lang].hello, "bot");
+    paint();
+    if (open) input.focus();
+  });
+
+  document.addEventListener("langchange", function (e) { lang = e.detail; paint(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && box.classList.contains("open")) btn.click();
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    add(text, "me");
+    convo.push({ role: "user", content: text });
+    var waiting = add("…", "bot");
+    fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: convo })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.reply) {
+        waiting.textContent = data.reply;
+        convo.push({ role: "assistant", content: data.reply });
+      } else {
+        waiting.textContent = data.error || C[lang].err;
+        convo.pop();         /* 실패한 질문은 기록에서 제거 */
+      }
+    }).catch(function () {
+      waiting.textContent = C[lang].fail;
+      convo.pop();
+    });
+  });
 })();
 </script>
 
